@@ -10,6 +10,7 @@ function App() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [filter, setFilter] = useState<string>('none');
   const [previewSrc, setPreviewSrc] = useState<string | null>(null);
+  
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // AI Image Processing (Auto-Crop)
@@ -21,7 +22,7 @@ function App() {
     const timeout = setTimeout(() => {
       setPreviewSrc(imageSrc);
       setIsProcessing(false);
-    }, 4000); // Agar AI 4 sec me fail ho jaye toh original dikha do
+    }, 4000); 
 
     img.onload = () => {
       try {
@@ -57,19 +58,18 @@ function App() {
     }
   }, [webcamRef]);
 
-  // AUTO-CAPTURE TIMER (4 SECONDS)
+  // AUTO-CAPTURE TIMER (4 SECONDS) - FIXED TS ERROR HERE
   useEffect(() => {
-    let timer: NodeJS.Timeout;
+    let timer: ReturnType<typeof setTimeout>;
     if (isCameraOpen) {
-      // Jaise hi camera on hoga, 4 second ka timer shuru
       timer = setTimeout(() => {
-        capture(); // 4 sec baad auto click
+        capture(); 
       }, 4000); 
     }
-    return () => clearTimeout(timer); // Agar camera band kiya toh timer bhi band
+    return () => clearTimeout(timer); 
   }, [isCameraOpen, capture]);
 
-  // Upload Handler
+  // Upload Handler - FIXED USAGE
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -173,9 +173,21 @@ function App() {
         {!isCameraOpen && !imgSrc && !isProcessing && (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             <h2>Apna Document Scan Karein</h2>
+            <p>Auto-Capture aur Filters ke saath.</p>
+            
             <button className="scan-btn" onClick={() => setIsCameraOpen(true)}>
               Start Camera
             </button>
+            
+            {/* Upload Image Button - ADDED BACK */}
+            <button 
+              className="scan-btn" 
+              style={{ backgroundColor: '#6c757d', marginTop: '10px' }} 
+              onClick={() => fileInputRef.current?.click()}
+            >
+              📁 Upload Image (Test)
+            </button>
+            <input type="file" accept="image/*" ref={fileInputRef} onChange={handleImageUpload} style={{ display: 'none' }} />
           </div>
         )}
 
